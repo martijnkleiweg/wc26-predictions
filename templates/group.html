@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block title %}Group {{ letter }} Predictions — World Cup 2026{% endblock %}
+{% block meta_desc %}Group {{ letter }} predictions for the 2026 World Cup: {{ teams|join(', ') }}. See ELO-based win probabilities, Monte Carlo simulation results, and betting insights.{% endblock %}
+{% block og_title %}World Cup 2026 Group {{ letter }} Predictions{% endblock %}
+
+{% block content %}
+<section class="group-hero">
+    <nav class="breadcrumb">
+        <a href="/">All Groups</a> / <span>Group {{ letter }}</span>
+    </nav>
+    <h1>Group {{ letter }}</h1>
+</section>
+
+<!-- Simulation results: advancement probabilities -->
+<section class="sim-results">
+    <h2>Advancement probabilities</h2>
+    <p class="section-sub">Based on 10,000 Monte Carlo simulations using ELO ratings</p>
+
+    <div class="standings-table">
+        <div class="standings-header">
+            <span class="col-team">Team</span>
+            <span class="col-elo">ELO</span>
+            <span class="col-stat">Win group</span>
+            <span class="col-stat">Advance</span>
+            <span class="col-stat">Avg pts</span>
+            <span class="col-stat">Avg GD</span>
+        </div>
+        {% for team in standings %}
+        <div class="standings-row {% if loop.index <= 2 %}advance{% elif loop.index == 3 %}maybe{% endif %}">
+            <span class="col-team">
+                <span class="pos">{{ loop.index }}</span>
+                {{ team }}
+            </span>
+            <span class="col-elo">{{ elo_ratings.get(team, 1500) }}</span>
+            <span class="col-stat">{{ sim_results[team].win_group_pct }}%</span>
+            <span class="col-stat highlight">{{ sim_results[team].advance_pct }}%</span>
+            <span class="col-stat">{{ sim_results[team].avg_points }}</span>
+            <span class="col-stat">{{ '%+.1f'|format(sim_results[team].avg_gd) }}</span>
+        </div>
+        {% endfor %}
+    </div>
+    <p class="standings-note">
+        Top 2 advance automatically. 8 best 3rd-place teams (of 12 groups) also advance.
+    </p>
+</section>
+
+<!-- Match predictions -->
+<section class="matches-section">
+    <h2>Match predictions</h2>
+
+    {% for match in matches %}
+    <a href="/match/{{ match.slug }}" class="match-card">
+        <div class="match-teams">
+            <div class="match-team home">
+                <span class="team-name">{{ match.home }}</span>
+                <span class="team-elo-badge">{{ match.home_elo }}</span>
+            </div>
+            <div class="match-vs">vs</div>
+            <div class="match-team away">
+                <span class="team-name">{{ match.away }}</span>
+                <span class="team-elo-badge">{{ match.away_elo }}</span>
+            </div>
+        </div>
+        <div class="prob-bar">
+            <div class="prob-home" style="width: {{ (match.probs.home_win * 100)|round(1) }}%">
+                {{ (match.probs.home_win * 100)|round(0)|int }}%
+            </div>
+            <div class="prob-draw" style="width: {{ (match.probs.draw * 100)|round(1) }}%">
+                {{ (match.probs.draw * 100)|round(0)|int }}%
+            </div>
+            <div class="prob-away" style="width: {{ (match.probs.away_win * 100)|round(1) }}%">
+                {{ (match.probs.away_win * 100)|round(0)|int }}%
+            </div>
+        </div>
+    </a>
+    {% endfor %}
+</section>
+
+<!-- Affiliate CTA -->
+<section class="cta-section">
+    <h2>Bet on Group {{ letter }}</h2>
+    <p>Like what the data says? Get a signup bonus at a top sportsbook.</p>
+    <div class="cta-buttons">
+        <a href="{{ affiliate_dk }}" class="btn btn-dk btn-lg" target="_blank" rel="noopener sponsored">
+            Bet on DraftKings →
+        </a>
+        <a href="{{ affiliate_fd }}" class="btn btn-fd btn-lg" target="_blank" rel="noopener sponsored">
+            Bet on FanDuel →
+        </a>
+    </div>
+</section>
+{% endblock %}

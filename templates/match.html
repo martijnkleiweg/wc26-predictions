@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block title %}{{ home }} vs {{ away }} Prediction — World Cup 2026{% endblock %}
+{% block meta_desc %}{{ home }} vs {{ away }} prediction for the 2026 World Cup. ELO-based win probabilities: {{ home }} {{ (probs.home_win * 100)|round(0)|int }}%, Draw {{ (probs.draw * 100)|round(0)|int }}%, {{ away }} {{ (probs.away_win * 100)|round(0)|int }}%.{% endblock %}
+{% block og_title %}{{ home }} vs {{ away }} — World Cup 2026 Prediction{% endblock %}
+{% block og_desc %}{{ home }} ({{ home_elo }} ELO) vs {{ away }} ({{ away_elo }} ELO). Our model gives {{ home }} a {{ (probs.home_win * 100)|round(0)|int }}% chance to win.{% endblock %}
+
+{% block content %}
+<section class="match-hero">
+    <nav class="breadcrumb">
+        <a href="/">Groups</a> /
+        {% if group_letter %}<a href="/group/{{ group_letter }}">Group {{ group_letter }}</a> /{% endif %}
+        <span>{{ home }} vs {{ away }}</span>
+    </nav>
+
+    <div class="match-hero-teams">
+        <div class="match-hero-team">
+            <h2 class="match-hero-name">{{ home }}</h2>
+            <div class="elo-badge large">ELO {{ home_elo }}</div>
+        </div>
+        <div class="match-hero-vs">
+            <span>vs</span>
+        </div>
+        <div class="match-hero-team">
+            <h2 class="match-hero-name">{{ away }}</h2>
+            <div class="elo-badge large">ELO {{ away_elo }}</div>
+        </div>
+    </div>
+</section>
+
+<!-- Probability breakdown -->
+<section class="prediction-section">
+    <h2>Our prediction</h2>
+
+    <div class="prob-bar large">
+        <div class="prob-home" style="width: {{ (probs.home_win * 100)|round(1) }}%">
+            <span class="prob-label">{{ home }}</span>
+            <span class="prob-pct">{{ (probs.home_win * 100)|round(1) }}%</span>
+        </div>
+        <div class="prob-draw" style="width: {{ (probs.draw * 100)|round(1) }}%">
+            <span class="prob-label">Draw</span>
+            <span class="prob-pct">{{ (probs.draw * 100)|round(1) }}%</span>
+        </div>
+        <div class="prob-away" style="width: {{ (probs.away_win * 100)|round(1) }}%">
+            <span class="prob-label">{{ away }}</span>
+            <span class="prob-pct">{{ (probs.away_win * 100)|round(1) }}%</span>
+        </div>
+    </div>
+
+    <div class="prediction-detail">
+        <div class="detail-card">
+            <h3>ELO difference</h3>
+            <p class="detail-value {% if home_elo > away_elo %}positive{% else %}negative{% endif %}">
+                {{ '%+d'|format(home_elo - away_elo) }}
+            </p>
+            <p class="detail-note">
+                {% if (home_elo - away_elo)|abs < 50 %}
+                    Very close matchup — expect a tight game
+                {% elif (home_elo - away_elo)|abs < 150 %}
+                    Clear favorite, but upsets happen
+                {% else %}
+                    Significant quality gap
+                {% endif %}
+            </p>
+        </div>
+        <div class="detail-card">
+            <h3>Implied odds</h3>
+            <p class="detail-value">
+                {{ home }}: {{ '%+d'|format((-100 / (probs.home_win) + 100)|round(0)|int if probs.home_win > 0.5 else (100 / (1 - probs.home_win) * (1 - probs.home_win) / probs.home_win)|round(0)|int) }}
+            </p>
+            <p class="detail-note">Based on ELO model — compare with sportsbook lines for value</p>
+        </div>
+    </div>
+</section>
+
+<!-- CTA: bet on this match -->
+<section class="cta-section match-cta">
+    <h2>Bet on {{ home }} vs {{ away }}</h2>
+    <p>See how our ELO predictions compare to the sportsbook odds — and find value.</p>
+    <div class="cta-buttons">
+        <a href="{{ affiliate_dk }}" class="btn btn-dk btn-lg" target="_blank" rel="noopener sponsored">
+            Check DraftKings Odds →
+        </a>
+        <a href="{{ affiliate_fd }}" class="btn btn-fd btn-lg" target="_blank" rel="noopener sponsored">
+            Check FanDuel Odds →
+        </a>
+    </div>
+</section>
+{% endblock %}

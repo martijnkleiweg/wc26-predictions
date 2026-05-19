@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}World Cup 2026 Predictions — All Groups{% endblock %}
+{% block meta_desc %}ELO-powered predictions for all 12 groups at the 2026 FIFA World Cup. See win probabilities, advancement odds, and betting insights for all 48 teams.{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <h1 class="hero-title">World Cup 2026 <span class="hero-accent">Predictions</span></h1>
+    <p class="hero-sub">
+        Data-driven predictions for every match, powered by ELO ratings
+        and 10,000+ Monte Carlo simulations per group.
+    </p>
+</section>
+
+<section class="groups-grid">
+    {% for letter, data in groups|dictsort %}
+    <a href="/group/{{ letter }}" class="group-card">
+        <div class="group-card-header">
+            <span class="group-letter">{{ letter }}</span>
+            <span class="group-favorite">{{ data.favorite }} favored</span>
+        </div>
+        <ul class="group-card-teams">
+            {% for team in data.teams %}
+            <li class="group-team-row">
+                <span class="team-name">{{ team }}</span>
+                <span class="team-elo">{{ elo_ratings.get(team, 1500) }}</span>
+            </li>
+            {% endfor %}
+        </ul>
+    </a>
+    {% endfor %}
+</section>
+
+<section class="cta-section">
+    <h2>Think you know who'll win?</h2>
+    <p>Put your predictions to the test with a sportsbook bonus.</p>
+    <div class="cta-buttons">
+        <a href="{{ affiliate_dk }}" class="btn btn-dk btn-lg" target="_blank" rel="noopener sponsored">
+            Claim DraftKings Bonus →
+        </a>
+        <a href="{{ affiliate_fd }}" class="btn btn-fd btn-lg" target="_blank" rel="noopener sponsored">
+            Claim FanDuel Bonus →
+        </a>
+    </div>
+</section>
+{% endblock %}
